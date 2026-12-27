@@ -282,25 +282,6 @@ static GRSurface* fbdev_init(minui_backend* backend) {
     return gr_draw;
 }
 
-/* PadPro 2026-12-18: 180-degree rotation blit — panel mounted upside-down.
-   Replaces direct memcpy so every rendered frame lands rotated. */
-static void fb_blit_rot180(void* dst, const GRSurface* s) {
-    unsigned char* d = (unsigned char*)dst;
-    const unsigned char* srcp = (const unsigned char*)s->data;
-    const int h = s->height;
-    const int rb = s->row_bytes;
-    const int wpx = rb / 4;
-    for (int sy = 0; sy < h; sy++) {
-        const unsigned char* srow = srcp + (size_t)sy * rb;
-        unsigned char* drow = d + (size_t)(h - 1 - sy) * rb;
-        for (int px = 0; px < wpx; px++) {
-            unsigned int v;
-            __builtin_memcpy(&v, srow + (size_t)px * 4, 4);
-            __builtin_memcpy(drow + (size_t)(wpx - 1 - px) * 4, &v, 4);
-        }
-    }
-}
-
 static GRSurface* fbdev_flip(minui_backend* backend __unused) {
 #if defined(RECOVERY_BGRA)
     // In case of BGRA, do some byte swapping
@@ -313,12 +294,14 @@ static GRSurface* fbdev_flip(minui_backend* backend __unused) {
     }
 #endif
     if (double_buffered) {
-        // PadPro: rotated copy instead of plain memcpy
-        fb_blit_rot180(gr_framebuffer[1-displayed_buffer].data, gr_draw);
+        // Copy from the in-memory surface to the framebuffer.
+        memcpy(gr_framebuffer[1-displayed_buffer].data, gr_draw->data,
+               gr_draw->height * gr_draw->row_bytes);
         set_displayed_framebuffer(1-displayed_buffer);
     } else {
-        // PadPro: rotated copy instead of plain memcpy
-        fb_blit_rot180(gr_framebuffer[0].data, gr_draw);
+        // Copy from the in-memory surface to the framebuffer.
+        memcpy(gr_framebuffer[0].data, gr_draw->data,
+               gr_draw->height * gr_draw->row_bytes);
     }
     return gr_draw;
 }

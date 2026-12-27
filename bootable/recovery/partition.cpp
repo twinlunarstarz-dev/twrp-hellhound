@@ -717,6 +717,17 @@ void TWPartition::Setup_Data_Partition(bool Display_Error) {
 				}
 			}
 		}
+
+	}
+	if (Is_FBE && !Is_Decrypted) {
+		// t_aead1387: /data is FBE (Android 14 GSI userdata) and this build could not
+		// install the fscrypt keys. libtar aborts a file archive on the first directory
+		// whose fscrypt policy it cannot resolve (stock 3.6.0_11 log: "failed to lookup
+		// fscrypt tar policy for '/data/misc_de/0/...'", createTarFork() ERROR: 255),
+		// so keep /data out of the backup list instead of failing the whole backup.
+		// /data/media stays usable and TWRP does not prompt for a password it cannot use.
+		LOGINFO("FBE data keys not available, /data file backup disabled\n");
+		Can_Be_Backed_Up = false;
 	}
 	if (datamedia && (!Is_Encrypted || (Is_Encrypted && Is_Decrypted))) {
 		Setup_Data_Media();
@@ -1582,9 +1593,25 @@ bool TWPartition::Mount(bool Display_Error) {
 	if (Current_File_System == "exfat" && TWFunc::Path_Exists("/sys/module/texfat"))
 		mount_fs = "texfat";
 
-	if (!exfat_mounted &&
-		mount(Actual_Block_Device.c_str(), Mount_Point.c_str(), mount_fs.c_str(), flags, Mount_Options.c_str()) != 0 &&
-		mount(Actual_Block_Device.c_str(), Mount_Point.c_str(), mount_fs.c_str(), flags, NULL) != 0) {
+	bool mounted = false;
+	if (!exfat_mounted) {
+		if (mount(Actual_Block_Device.c_str(), Mount_Point.c_str(), mount_fs.c_str(), flags, Mount_Options.c_str()) == 0 ||
+				mount(Actual_Block_Device.c_str(), Mount_Point.c_str(), mount_fs.c_str(), flags, NULL) == 0) {
+			mounted = true;
+		} else if (Current_File_System == "ext4" && !(flags & MS_RDONLY) && errno == EINVAL) {
+			// t_aead1387: Android 10+ ext4 images can carry the read-only-only shared_blocks
+			// feature (stock TB-X606F system, mmcblk0p37). The kernel rejects a rw mount of
+			// such an image with EINVAL, so retry read-only instead of failing outright.
+			LOGINFO("Read-write mount of '%s' failed, retrying read-only\n", Mount_Point.c_str());
+			if (mount(Actual_Block_Device.c_str(), Mount_Point.c_str(), mount_fs.c_str(), flags | MS_RDONLY, Mount_Options.c_str()) == 0 ||
+					mount(Actual_Block_Device.c_str(), Mount_Point.c_str(), mount_fs.c_str(), flags | MS_RDONLY, NULL) == 0) {
+				LOGINFO("Mounted '%s' read-only\n", Mount_Point.c_str());
+				Mount_Read_Only = true;
+				mounted = true;
+			}
+		}
+	}
+	if (!exfat_mounted && !mounted) {
 #ifdef TW_NO_EXFAT_FUSE
 		if (Current_File_System == "exfat") {
 			LOGINFO("Mounting exfat failed, trying vfat...\n");

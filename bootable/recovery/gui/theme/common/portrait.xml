@@ -35,31 +35,31 @@
 		<style name="main_button">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_l" color="%text_button_color%"/>
-			<image resource="main_button"/>
+			<image resource="main_button" highlightresource="main_button_pressed"/>
 		</style>
 
 		<style name="main_button_half_height">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button_half_height"/>
+			<image resource="main_button_half_height" highlightresource="main_button_half_height_pressed"/>
 		</style>
 
 		<style name="main_button_half_height_full_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button_half_height_full_width"/>
+			<image resource="main_button_half_height_full_width" highlightresource="main_button_half_height_full_width_pressed"/>
 		</style>
 
 		<style name="button_third_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="tab_3"/>
+			<image resource="tab_3" highlightresource="tab_3_pressed"/>
 		</style>
 
 		<style name="button_quarter_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="tab_4"/>
+			<image resource="tab_4" highlightresource="tab_4_pressed"/>
 		</style>
 
 		<style name="fab">
@@ -88,8 +88,8 @@
 
 		<style name="fileselector">
 			<highlight color="%fileselector_highlight_color%"/>
-			<header background="%background_color%" textcolor="%accent_color%" separatorcolor="%accent_color%" separatorheight="%fileselector_separatorheight%"/>
-			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%accent_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
+			<header background="%background_color%" textcolor="%text_color%" separatorcolor="%highlight_color%" separatorheight="%fileselector_separatorheight%"/>
+			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%fileselector_highlight_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
 			<separator color="%fileselector_linecolor%" height="%fileselector_separatorheight%"/>
 			<sort name="tw_gui_sort_order"/>
 			<icon folder="folder" file="file"/>
@@ -138,7 +138,7 @@
 
 		<style name="advanced_listbox">
 			<highlight color="%fileselector_highlight_color%"/>
-			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%accent_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
+			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%fileselector_highlight_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
 			<separator color="%fileselector_linecolor%" height="%fileselector_separatorheight%"/>
 			<dimensions lineh="%slidervalue_lineh%" linepadding="%slidervalue_padding%" sliderw="%slidervalue_sliderw%" sliderh="%slidervalue_sliderh%"/>
 			<icon selected="handle" unselected="handle"/>
@@ -186,19 +186,19 @@
 		<page name="main2">
 			<template name="page"/>
 
-			<text style="text_l">
+			<text style="text_l" color="#FFFFFF">
 				<placement x="%col1_x_header%" y="%row3_header_y%"/>
-				<text>{@twrp_header=Team Win Recovery Project}</text>
+				<text>{@twrp_header=TWRP Hellhound}</text>
 			</text>
 
-			<text style="text_m">
+			<text style="text_m" color="#FFFFFF">
 				<condition var1="tw_no_cpu_temp" var2="0"/>
 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
 				<text>%tw_version%</text>
 			</text>
 
 			<button style="main_button">
-				<placement x="%indent%" y="%row2a_y%"/>
+				<placement x="%indent%" y="%row8_y%"/>
 				<text>{@install_btn=Install}</text>
 				<actions>
 					<action function="queueclear"/>
@@ -208,19 +208,19 @@
 			</button>
 
 			<button style="main_button">
-				<placement x="%center_x%" y="%row2a_y%"/>
+				<placement x="%center_x%" y="%row8_y%"/>
 				<text>{@wipe_btn=Wipe}</text>
 				<action function="page">wipe</action>
 			</button>
 
 			<button style="main_button">
-				<placement x="%indent%" y="%row8_y%"/>
+				<placement x="%indent%" y="%row2a_y%"/>
 				<text>{@backup_btn=Backup}</text>
 				<action function="page">backup</action>
 			</button>
 
 			<button style="main_button">
-				<placement x="%center_x%" y="%row8_y%"/>
+				<placement x="%center_x%" y="%row2a_y%"/>
 				<text>{@restore_btn=Restore}</text>
 				<action function="page">restore</action>
 			</button>
@@ -3561,7 +3561,7 @@
 				<placement x="%center_x%" y="%row21a_y%"/>
 				<font resource="font_m" color="%text_button_color%"/>
 				<text>{@set_tz_btn=Set Time Zone}</text>
-				<image resource="main_button_half_height"/>
+				<image resource="main_button_half_height" highlightresource="main_button_half_height_pressed"/>
 				<action function="setguitimezone"/>
 			</button>
 
@@ -4363,18 +4363,18 @@
 
 			<text style="text_l">
 				<placement x="%col1_x_header%" y="%row3_header_y%"/>
-				<text>{@fm_hdr=File Manager}</text>
+				<text>Files</text>
 			</text>
 
 			<text style="text_m">
 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
-				<text>{@fm_sel_file=Select a File or Folder}</text>
+				<text>Browse storage</text>
 			</text>
 
 			<template name="sort_options"/>
 
 			<fileselector>
-				<placement x="%indent%" y="%row3_y%" w="%content_width%" h="%fileselector_filemanager_height%"/>
+				<placement x="%indent%" y="%row3_y%" w="%content_width%" h="%fileselector_install_height%"/>
 				<text>%tw_file_location1%</text>
 				<filter folders="1" files="1"/>
 				<path name="tw_file_location1" default="/"/>
@@ -4382,8 +4382,9 @@
 				<selection name="tw_selection1"/>
 			</fileselector>
 
-			<button style="fab">
-				<image resource="fab_selectfolder"/>
+						<button style="main_button_half_height_full_width">
+				<placement x="%indent%" y="%row21_y%"/>
+				<text>{@fm_sel_curr_folder=Select Current Folder}</text>
 				<actions>
 					<action function="set">tw_filename1=tw_file_location1</action>
 					<action function="set">tw_fm_isfolder=1</action>

@@ -1,0 +1,38 @@
+# Lenovo TB-X606F (achilles6_row_wifi) TWRP fstab (TWRP 4-column format)
+# Derived from the stock 3.6.0_11 /etc/twrp.fstab (Recovery/work/stock-recovery-unpack)
+# and the live /dev/block/by-name map, with these changes:
+#   /cache           flags=display="Cache" (231 MB ext4, mounts cleanly)
+#   /data            keeps encryptable=<metadata>;dm_use_original_path
+#   /product         DROPPED: the partition is 33,554,432 bytes of zeros (no
+#                    filesystem, 0 non-zero bytes in AndroidBackup/product.img), so
+#                    stock 3.6.0_11 logged "Can't probe device ... /product" and
+#                    failed the mount with Invalid argument every boot.
+#   /system_root     ext4 image has the shared_blocks feature (read-only by
+#                    construction); the fork now falls back to a read-only mount
+#                    instead of failing with EINVAL (see partition.cpp Mount()).
+#mount point      fstype  device                                              device2                 flags
+/boot              emmc    /dev/block/platform/bootdevice/by-name/boot       flags=display="Boot";backup=1
+/recovery          emmc    /dev/block/platform/bootdevice/by-name/recovery   flags=display="Recovery";backup=0
+/misc              emmc    /dev/block/platform/bootdevice/by-name/para       flags=display="Misc";backup=0
+/logo              emmc    /dev/block/platform/bootdevice/by-name/logo       flags=display="Logo";backup=0
+
+/system_root       ext4    /dev/block/platform/bootdevice/by-name/system     flags=display="System";wipeingui;backup=0
+/system_image      emmc    /dev/block/by-name/system                         flags=display="System Image";backup=1
+/vendor            ext4    /dev/block/platform/bootdevice/by-name/vendor     flags=display="Vendor";wipeingui;backup=0
+/vendor_image      emmc    /dev/block/by-name/vendor                         flags=display="Vendor Image";backup=1
+
+/cache             ext4    /dev/block/platform/bootdevice/by-name/cache      flags=display="Cache";backup=1
+/data              ext4    /dev/block/platform/bootdevice/by-name/userdata   flags=display="Data";backup=1;wipeingui;encryptable=/dev/block/platform/bootdevice/by-name/metadata;dm_use_original_path
+
+/persist           ext4    /dev/block/platform/bootdevice/by-name/persist    flags=display="Persist";fsflags=ro;mounttodecrypt;backup=0
+/lenovocust        ext4    /dev/block/platform/bootdevice/by-name/lenovocust flags=display="Lenovo Cust";backup=0
+/nvram             emmc    /dev/block/platform/bootdevice/by-name/nvram      flags=display="Nvram";backup=1
+/nvdata            ext4    /dev/block/platform/bootdevice/by-name/nvdata     flags=display="Nvdata";backup=1
+/nvcfg             ext4    /dev/block/platform/bootdevice/by-name/nvcfg      flags=display="Nvcfg";backup=1
+/vbmeta            emmc    /dev/block/platform/bootdevice/by-name/vbmeta     flags=display="Vbmeta";backup=1
+/proinfo           emmc    /dev/block/platform/bootdevice/by-name/proinfo    flags=display="Proinfo";backup=0
+/seccfg            emmc    /dev/block/platform/bootdevice/by-name/seccfg     flags=display="Seccfg";backup=0
+
+# External devices
+/external_sd       auto    /dev/block/mmcblk1p1    /dev/block/mmcblk1       flags=display="External SD";storage;wipeingui;removable;fsflags=utf8
+/usb_otg           auto    /dev/block/sda1         /dev/block/sda           flags=display="USB OTG";storage;wipeingui;removable;fsflags=utf8

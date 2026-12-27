@@ -1,0 +1,5 @@
+on init
+    export ANDROID_ROOT /system_root
+    setprop sys.usb.controller musb-hdrc
+on fs
+    install_keyring

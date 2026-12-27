@@ -304,6 +304,12 @@ endif
 ifeq ($(TW_NO_REBOOT_RECOVERY), true)
     LOCAL_CFLAGS += -DTW_NO_REBOOT_RECOVERY
 endif
+ifeq ($(TW_ENABLE_DOWNLOAD_MODE), true)
+    LOCAL_CFLAGS += -DTW_ENABLE_DOWNLOAD_MODE
+endif
+ifeq ($(TW_ENABLE_EDL_MODE), true)
+    LOCAL_CFLAGS += -DTW_ENABLE_EDL_MODE
+endif
 ifeq ($(TW_NO_BATT_PERCENT), true)
     LOCAL_CFLAGS += -DTW_NO_BATT_PERCENT
 endif
@@ -737,6 +743,8 @@ endif
 include $(CLEAR_VARS)
 LOCAL_MODULE := labd
 LOCAL_MODULE_TAGS := optional
+LOCAL_FORCE_STATIC_EXECUTABLE := true
+LOCAL_STATIC_EXECUTABLE := true
 LOCAL_SRC_FILES := \
     labmode/containment.cpp \
     labmode/gates.cpp \
