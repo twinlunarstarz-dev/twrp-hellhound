@@ -9,3 +9,10 @@ out/
 **/prebuilt/kernel
 **/prebuilt/bin/gsl-bridge
 **/prebuilt/x606f_zImage
+!bootable/recovery/tests/testdata/boot.img
+!bootable/recovery/tests/testdata/recovery.img
+!bootable/recovery/tests/testdata/testkey_v1.pk8
+!bootable/recovery/tests/testdata/testkey_v2.pk8
+!bootable/recovery/tests/testdata/testkey_v3.pk8
+!bootable/recovery/tests/testdata/testkey_v4.pk8
+!bootable/recovery/tests/testdata/testkey_v5.pk8
