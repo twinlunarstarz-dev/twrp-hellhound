@@ -1,6 +1,6 @@
 # TWRP Hellhound shared recovery source
 
-This repository is a local, source-only branch split of the approved Pad Pro UI5 and Lenovo UI6 TWRP recovery exports. It has no remote and no push, Soong build, flash, reboot, ADB, or device operation was performed.
+This repository is a local branch split of the approved Pad Pro UI5 and Lenovo UI6 TWRP recovery exports. It retains the verified upstream-public recovery files and has no remote and no push, Soong build, flash, reboot, ADB, or device operation was performed.
 
 ## Branches
 
@@ -10,11 +10,11 @@ This repository is a local, source-only branch split of the approved Pad Pro UI5
 
 The shared recovery checkpoint is TeamWin baseline `90e5d9559065cfa8b2b9a5dbb1c5cb7a88f034fa` plus the verified shared seed `fc4debc5e05643e777410afc65d543a44b1d1713`. Each device branch applies its approved final delta on top of that shared checkpoint.
 
-## Source-only publication policy
+## Publication and private-input policy
 
-No redistribution approval for prebuilt executables, libraries, kernels, APKs, test images, fonts, or private key material is recorded in the project notes. Those files are excluded from every branch. `LICENSE-REVIEW.md` lists the exclusions and the remaining external-publication gate. PNG UI assets and source text are retained with their existing provenance and upstream notices.
+The 57 recovery files verified against TeamWin commit `90e5d9559065cfa8b2b9a5dbb1c5cb7a88f034fa` are retained on every branch: 51 paths byte-identical to approved export content and six baseline-only test fixtures restored from upstream. Only the three non-upstream device prebuilt paths listed in `LICENSE-REVIEW.md` remain private.
 
-The approved cleaned exports remain the private source of the excluded build inputs. `PRIVATE-INPUTS.md` gives their exact local locations. Do not copy private keys, recovery images, or test fixtures into this repository.
+The approved cleaned exports remain the private source of those three device prebuilt inputs. `PRIVATE-INPUTS.md` gives their exact local locations. The upstream test fixtures, including `recovery.img` and `testkey_v*.pk8`, are retained as upstream-public content; no device private keys or device kernels are included.
 
 ## Repository layout
 
@@ -29,7 +29,7 @@ Required device source path: `device/padpro/padpro/` (`PRODUCT_DEVICE=padpro`, p
 
 Use the existing AOSP 7.1 tree at `/mnt/seagate-2tb/General_Data/Documents/Android/MediaTek-MT6735/Recovery/build-twrp/twrp-7.1`. Verify the private partition layout at `/mnt/seagate-2tb/General_Data/Documents/Android/MediaTek-MT6735/AndroidBackup/PARTITION_LAYOUT.tsv`.
 
-From this repository, checkout `padpro`, overlay it into that AOSP tree, and restore the excluded prebuilt inputs from the approved Pad Pro export:
+From this repository, checkout `padpro`, overlay it into that AOSP tree, and restore only the Pad Pro device prebuilt inputs from the approved Pad Pro export:
 
 ```sh
 BRANCH=/home/twinfinz/.hermes/workspace/repository-cleanup/twrp-branches
@@ -38,10 +38,6 @@ EXPORT=/home/twinfinz/.hermes/workspace/repository-cleanup/padpro-recovery
 git -C "$BRANCH" checkout padpro
 cp -a "$BRANCH/bootable/recovery/." "$AOSP/bootable/recovery/"
 cp -a "$BRANCH/device/padpro/." "$AOSP/device/padpro/"
-cp -a "$EXPORT/bootable/recovery/prebuilt/." "$AOSP/bootable/recovery/prebuilt/"
-cp -a "$EXPORT/bootable/recovery/fb2png/libpng/lib/libpng.a" "$AOSP/bootable/recovery/fb2png/libpng/lib/"
-cp -a "$EXPORT/bootable/recovery/gui/theme/common/fonts/." "$AOSP/bootable/recovery/gui/theme/common/fonts/"
-cp -a "$EXPORT/bootable/recovery/gui/theme/extra-languages/fonts/." "$AOSP/bootable/recovery/gui/theme/extra-languages/fonts/"
 cp -a "$EXPORT/device/padpro/padpro/prebuilt/." "$AOSP/device/padpro/padpro/prebuilt/"
 cd "$AOSP"
 export PATH=/usr/local/bin:$PATH
@@ -58,7 +54,7 @@ Required device source path: `device/lenovo/achilles6_row_wifi/` (`PRODUCT_DEVIC
 
 Use the existing AOSP 7.1 tree at `/mnt/seagate-2tb/General_Data/Documents/Android/Lenovo-M10FHD-MT6765/Recovery/build-twrp/twrp-7.1`. Verify the private partition layout at `/mnt/seagate-2tb/General_Data/Documents/Android/Lenovo-M10FHD-MT6765/AndroidBackup/PARTITION_LAYOUT.tsv`.
 
-From this repository, checkout `lenovo`, overlay it into that AOSP tree, and restore the excluded prebuilt inputs from the approved Lenovo export:
+From this repository, checkout `lenovo`, overlay it into that AOSP tree, and restore only the Lenovo device prebuilt inputs from the approved Lenovo export:
 
 ```sh
 BRANCH=/home/twinfinz/.hermes/workspace/repository-cleanup/twrp-branches
@@ -67,10 +63,6 @@ EXPORT=/home/twinfinz/.hermes/workspace/repository-cleanup/lenovo-recovery
 git -C "$BRANCH" checkout lenovo
 cp -a "$BRANCH/bootable/recovery/." "$AOSP/bootable/recovery/"
 cp -a "$BRANCH/device/lenovo/." "$AOSP/device/lenovo/"
-cp -a "$EXPORT/bootable/recovery/prebuilt/." "$AOSP/bootable/recovery/prebuilt/"
-cp -a "$EXPORT/bootable/recovery/fb2png/libpng/lib/libpng.a" "$AOSP/bootable/recovery/fb2png/libpng/lib/"
-cp -a "$EXPORT/bootable/recovery/gui/theme/common/fonts/." "$AOSP/bootable/recovery/gui/theme/common/fonts/"
-cp -a "$EXPORT/bootable/recovery/gui/theme/extra-languages/fonts/." "$AOSP/bootable/recovery/gui/theme/extra-languages/fonts/"
 cp -a "$EXPORT/device/lenovo/achilles6_row_wifi/prebuilt/." "$AOSP/device/lenovo/achilles6_row_wifi/prebuilt/"
 cd "$AOSP"
 source build/envsetup.sh
