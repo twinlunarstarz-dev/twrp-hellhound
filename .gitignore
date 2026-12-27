@@ -1,0 +1,11 @@
+.git/
+out/
+**/out/
+**/logs/
+**/*.log
+**/*.img
+**/*.pk8
+**/AndroidBackup/
+**/prebuilt/kernel
+**/prebuilt/bin/gsl-bridge
+**/prebuilt/x606f_zImage

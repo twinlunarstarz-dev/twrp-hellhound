@@ -1,0 +1,27 @@
+{
+  "source": "User supplied in Discord; bundled at user request",
+  "assets": [
+    {
+      "path": "hellhound_splash_reference.png",
+      "bytes": 757182,
+      "sha256": "1439e1ff1da21e1e4717b8fb83c8677c7ebfb9160cd217ca215fb4f7f4308b98",
+      "format": "PNG",
+      "size": [
+        735,
+        1384
+      ],
+      "mode": "RGB"
+    },
+    {
+      "path": "hellhound_ui_reference.png",
+      "bytes": 960958,
+      "sha256": "fa158532dc50423570fe3c9e5b53ad3c3e749b64b7164f4afe7b11db8a5d5618",
+      "format": "PNG",
+      "size": [
+        860,
+        1290
+      ],
+      "mode": "RGB"
+    }
+  ]
+}

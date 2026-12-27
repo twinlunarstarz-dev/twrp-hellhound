@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<recovery>
+	<details>
+		<resolution width="800" height="480"/>
+		<author>TeamWin</author>
+		<title>TWRP Hellhound</title>
+		<description>TWRP Hellhound splash screen</description>
+		<themeversion>{themeversion}</themeversion>
+	</details>
+
+	<resources>
+		<image name="hh_splash_bg" filename="hh_splash_bg"/>
+		<font name="font_l" filename="RobotoCondensed-Regular.ttf" size="24"/>
+		<image name="splashlogo" filename="splashlogo" retainaspect="1"/>
+		<image name="splashteamwin" filename="splashteamwin" retainaspect="1"/>
+	</resources>
+
+	<variables>
+		<variable name="screen_width" value="800"/>
+		<variable name="screen_height" value="480"/>
+		<variable name="background_color" value="#050505"/>
+		<variable name="header_color" value="#050505"/>
+		<variable name="accent_color" value="#C1121F"/>
+	</variables>
+
+	<pages>
+		<page name="splash">
+			<background color="%background_color%"/>
+			<image>
+				<image resource="hh_splash_bg"/>
+				<placement x="0" y="0"/>
+			</image>
+			<image>
+				<image resource="splashlogo"/>
+				<placement x="400" y="172" placement="4"/>
+			</image>
+			<image>
+				<image resource="splashteamwin"/>
+				<placement x="400" y="307" placement="5"/>
+			</image>
+			<text color="#F2F2F2">
+				<font resource="font_l"/>
+				<placement x="400" y="343" placement="5"/>
+				<text>TWRP Hellhound %tw_version%</text>
+			</text>
+		</page>
+	</pages>
+</recovery>
+
