@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdio>
+#include <cstring>
 #include <ctime>
 #include <fcntl.h>
 #include <sstream>
@@ -120,6 +121,112 @@ UiPickerFit UiCheckPickerFit(unsigned long long image_bytes, long long partition
         out.warning = os.str();
     }
     return out;
+}
+
+std::string UiFormatBytes(unsigned long long bytes) {
+    char buf[64];
+    if (bytes >= (1024ULL * 1024ULL * 1024ULL))
+        snprintf(buf, sizeof(buf), "%.2f GiB", (double)bytes / (1024.0 * 1024.0 * 1024.0));
+    else if (bytes >= (1024ULL * 1024ULL))
+        snprintf(buf, sizeof(buf), "%.1f MiB", (double)bytes / (1024.0 * 1024.0));
+    else if (bytes >= 1024ULL)
+        snprintf(buf, sizeof(buf), "%.1f KiB", (double)bytes / 1024.0);
+    else
+        snprintf(buf, sizeof(buf), "%llu B", bytes);
+    return std::string(buf);
+}
+
+UiSourceCheck UiCheckSelectedSource(const std::string& path) {
+    UiSourceCheck out;
+    if (path.empty()) {
+        out.error = "no image file selected";
+        return out;
+    }
+    struct stat st;
+    if (stat(path.c_str(), &st) != 0) {
+        out.error = "cannot read selected file: " + path;
+        return out;
+    }
+    if (!S_ISREG(st.st_mode)) {
+        out.error = "selected path is not a regular file: " + path;
+        return out;
+    }
+    out.bytes = (unsigned long long)st.st_size;
+    if (out.bytes == 0) {
+        out.error = "image file is empty: " + path;
+        return out;
+    }
+    if (out.bytes < 8) {
+        out.error = "image file is too small to be a valid image";
+        return out;
+    }
+    int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+        out.error = "cannot open selected file: " + path;
+        return out;
+    }
+    unsigned char magic[8];
+    ssize_t got = read(fd, magic, sizeof(magic));
+    close(fd);
+    if (got != (ssize_t)sizeof(magic)) {
+        out.error = "short read on selected file";
+        return out;
+    }
+    if (ImgIsSparse(magic, sizeof(magic))) {
+        out.sparse = true;
+        out.accepted = true;
+        out.info = "sparse image, " + UiFormatBytes(out.bytes);
+        return out;
+    }
+    if (memcmp(magic, "ANDROID!", 8) == 0) {
+        out.boot_class = true;
+        LabItem probe;
+        probe.img_target = "p8";
+        probe.dtb_policy = "appended";
+        std::string err;
+        bool io_error = false;
+        if (!ValidateStagedBootImage(probe, path, (long long)out.bytes, err, &io_error)) {
+            out.error = "image rejected by structural validator: " + err;
+            return out;
+        }
+        out.accepted = true;
+        out.info = "boot image, " + UiFormatBytes(out.bytes) + " (" + err + ")";
+        return out;
+    }
+    out.accepted = true;
+    out.info = "raw image, " + UiFormatBytes(out.bytes);
+    return out;
+}
+
+UiPickerFit UiCheckPickerTarget(const std::string& layout_path,
+                                const std::string& target_key,
+                                unsigned long long image_bytes) {
+    UiPickerFit out;
+    if (target_key.empty()) {
+        out.error = "no target partition selected";
+        return out;
+    }
+    if (AbsoluteDenyName(target_key)) {
+        out.error = "partition " + target_key + " is hard-excluded from lab mode writes";
+        return out;
+    }
+    PartitionInfo info;
+    PartitionMap layout;
+    std::string err;
+    if (!ResolvePartitionGeometry(layout_path, target_key, info, layout, err)) {
+        out.error = err;
+        return out;
+    }
+    return UiCheckPickerFit(image_bytes, info.length, info.name);
+}
+
+std::string UiSliderLabel(const std::string& target_key,
+                          const std::string& partition_name,
+                          const std::string& source_sha) {
+    std::string preview = source_sha;
+    if (preview.size() > 12) preview = preview.substr(0, 12) + "...";
+    const std::string name = partition_name.empty() ? target_key : partition_name;
+    return "Swipe to flash " + name + " (" + target_key + ") sha256 " + preview;
 }
 
 UiFlashController::UiFlashController(LabdContext& ctx)
@@ -422,7 +529,6 @@ void UiFlashController::Cancel() {
     ctx_.abort_requested = true;
     ctx_.stop_requested = true;
     if (!started_ && prepared_) {
-        prepared_ = false;
         status_ = "aborted";
         detail_ = "cancelled before any write";
         return;

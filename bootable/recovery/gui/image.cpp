@@ -66,12 +66,12 @@ GUIImage::GUIImage(xml_node<>* node) : GUIObject(node)
 		// Adjust for placement
 		if (mPlacement != TOP_LEFT && mPlacement != BOTTOM_LEFT)
 		{
-			if (mPlacement == CENTER)
+			if (mPlacement == CENTER || mPlacement == CENTER_X_ONLY)
 				mRenderX -= (mRenderW / 2);
 			else
 				mRenderX -= mRenderW;
 		}
-		if (mPlacement != TOP_LEFT && mPlacement != TOP_RIGHT)
+		if (mPlacement != TOP_LEFT && mPlacement != TOP_RIGHT && mPlacement != CENTER_X_ONLY)
 		{
 			if (mPlacement == CENTER)
 				mRenderY -= (mRenderH / 2);

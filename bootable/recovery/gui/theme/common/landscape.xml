@@ -40,55 +40,55 @@
 		<style name="main_button">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_l" color="%text_button_color%"/>
-			<image resource="main_button"/>
+			<image resource="main_button" highlightresource="main_button_pressed"/>
 		</style>
 
 		<style name="main_button_m">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button"/>
+			<image resource="main_button" highlightresource="main_button_pressed"/>
 		</style>
 
 		<style name="main_button_half_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button_half_width"/>
+			<image resource="main_button_half_width" highlightresource="main_button_half_width_pressed"/>
 		</style>
 
 		<style name="main_button_half_width_low">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button_half_width_low"/>
+			<image resource="main_button_half_width_low" highlightresource="main_button_half_width_low_pressed"/>
 		</style>
 
 		<style name="button_third_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="tab_3"/>
+			<image resource="tab_3" highlightresource="tab_3_pressed"/>
 		</style>
 
 		<style name="button_quarter_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="tab_4"/>
+			<image resource="tab_4" highlightresource="tab_4_pressed"/>
 		</style>
 
 		<style name="sort_asc">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="sort_asc"/>
+			<image resource="sort_asc" highlightresource="sort_asc_pressed"/>
 		</style>
 
 		<style name="sort_desc">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="sort_desc"/>
+			<image resource="sort_desc" highlightresource="sort_desc_pressed"/>
 		</style>
 
 		<style name="sort_empty">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="sort_empty"/>
+			<image resource="sort_empty" highlightresource="sort_empty_pressed"/>
 		</style>
 
 		<style name="fab">
@@ -117,8 +117,8 @@
 
 		<style name="fileselector">
 			<highlight color="%fileselector_highlight_color%"/>
-			<header background="%background_color%" textcolor="%accent_color%" separatorcolor="%accent_color%" separatorheight="%fileselector_separatorheight%"/>
-			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%accent_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
+			<header background="%background_color%" textcolor="%text_color%" separatorcolor="%highlight_color%" separatorheight="%fileselector_separatorheight%"/>
+			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%fileselector_highlight_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
 			<separator color="%fileselector_linecolor%" height="%fileselector_separatorheight%"/>
 			<sort name="tw_gui_sort_order"/>
 			<icon folder="folder" file="file"/>
@@ -167,7 +167,7 @@
 
 		<style name="advanced_listbox">
 			<highlight color="%fileselector_highlight_color%"/>
-			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%accent_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
+			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%fileselector_highlight_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
 			<separator color="%fileselector_linecolor%" height="%fileselector_separatorheight%"/>
 			<dimensions lineh="%slidervalue_lineh%" linepadding="%slidervalue_padding%" sliderw="%slidervalue_sliderw%" sliderh="%slidervalue_sliderh%"/>
 			<icon selected="handle" unselected="handle"/>
@@ -413,6 +413,7 @@
 				<actions>
 					<action function="set">tw_is_slot_part=0</action>
 					<action function="set">tw_lab_img_mode=swap</action>
+					<action function="labselvalidate"/>
 					<action function="labloadmap"/>
 					<action function="page">lab_flash_confirm</action>
 				</actions>
@@ -721,6 +722,17 @@
 
 		<page name="lab_flash_confirm">
 			<template name="page"/>
+			<action>
+				<action function="labfitcheck"/>
+			</action>
+			<action>
+				<conditions>
+					<condition var1="tw_flash_partition" op="modified"/>
+				</conditions>
+				<actions>
+					<action function="labfitcheck"/>
+				</actions>
+			</action>
 			<text style="text_l">
 				<placement x="%col1_x_header%" y="%row3_header_y%"/>
 				<text>{@lab_install_image_hdr=Lab Mode Install Image}</text>
@@ -894,7 +906,7 @@
 			</button>
 			<slider>
 				<placement x="%indent%" y="%row19a_y%" w="%content_width%"/>
-				<text>{@lab_swipe_flash=Swipe to flash to the selected partition}</text>
+				<text>%tw_lab_ui_slider_label%</text>
 				<actions>
 					<action function="set">tw_lab_ui_flash=1</action>
 					<action function="set">tw_lab_img_mode=swap</action>
@@ -3477,7 +3489,7 @@
 				<placement x="%col2_x_right%" y="%row15a_y%"/>
 				<font resource="font_m" color="%text_button_color%"/>
 				<text>{@set_tz_btn=Set Time Zone}</text>
-				<image resource="main_button_half_width"/>
+				<image resource="main_button_half_width" highlightresource="main_button_half_width_pressed"/>
 				<action function="setguitimezone"/>
 			</button>
 
@@ -3651,7 +3663,7 @@
 				<placement x="%col2_x_right%" y="%row15a_y%"/>
 				<font resource="font_m" color="%text_button_color%"/>
 				<text>{@set_language_btn=Set Language}</text>
-				<image resource="main_button_half_width"/>
+				<image resource="main_button_half_width" highlightresource="main_button_half_width_pressed"/>
 				<action function="setlanguage"></action>
 			</button>
 
@@ -4278,12 +4290,12 @@
 
 			<text style="text_l">
 				<placement x="%col1_x_header%" y="%row3_header_y%"/>
-				<text>{@fm_hdr=File Manager}</text>
+				<text>Files</text>
 			</text>
 
 			<text style="text_m">
 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
-				<text>{@fm_sel_file=Select a File or Folder}</text>
+				<text>Browse storage</text>
 			</text>
 
 			<template name="sort_options"/>

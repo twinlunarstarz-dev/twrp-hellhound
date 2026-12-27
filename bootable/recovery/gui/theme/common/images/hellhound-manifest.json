@@ -23,5 +23,67 @@
       ],
       "mode": "RGB"
     }
+  ],
+  "generated_assets": [
+    {
+      "path": "../../portrait_hdpi/images/title_bar.png",
+      "bytes": 25756,
+      "sha256": "5b1717e73e35e9612735c6772377a6c35cd408b6518424ce3b817e151b221863",
+      "format": "PNG",
+      "size": [
+        1080,
+        256
+      ],
+      "mode": "RGB",
+      "license": "Original project-generated artwork; no external asset license required"
+    },
+    {
+      "path": "../../portrait_mdpi/images/title_bar.png",
+      "bytes": 11392,
+      "sha256": "6b31eefc7e23e6ebc2b9ec977455968cba2321d0a0690c97cc24cf1dba74b6a1",
+      "format": "PNG",
+      "size": [
+        480,
+        110
+      ],
+      "mode": "RGB",
+      "license": "Original project-generated artwork; no external asset license required"
+    },
+    {
+      "path": "../../landscape_hdpi/images/title_bar.png",
+      "bytes": 23039,
+      "sha256": "6458293f34485951f54288f1e0e9bde1a3025cd3a290a12911ee1162051a640d",
+      "format": "PNG",
+      "size": [
+        1920,
+        192
+      ],
+      "mode": "RGB",
+      "license": "Original project-generated artwork; no external asset license required"
+    },
+    {
+      "path": "../../landscape_mdpi/images/title_bar.png",
+      "bytes": 7815,
+      "sha256": "5b66907bba09fe3fd762ffc0406e84bdae3c2794b8784a267e08d9e00f7dfaa0",
+      "format": "PNG",
+      "size": [
+        800,
+        80
+      ],
+      "mode": "RGB",
+      "license": "Original project-generated artwork; no external asset license required"
+    },
+    {
+      "path": "../../watch_mdpi/images/title_bar.png",
+      "bytes": 2800,
+      "sha256": "2bb7aed606820cf470030cc21390de571e37d1fc5231c669b2ea905b91bf2c95",
+      "format": "PNG",
+      "size": [
+        320,
+        20
+      ],
+      "mode": "RGB",
+      "license": "Original project-generated artwork; no external asset license required"
+    }
   ]
 }

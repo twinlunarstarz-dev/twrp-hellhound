@@ -43,6 +43,37 @@ struct UiPickerFit {
 UiPickerFit UiCheckPickerFit(unsigned long long image_bytes, long long partition_bytes,
                              const std::string& target_name);
 
+/* Source inspection run at file-selection time (card E3.2), BEFORE any target
+ * is chosen: the same structural validators the flash pipeline applies (magic
+ * and header geometry, size sanity, the appended-DTB class check for boot
+ * images; sparse inputs are accepted here and converted at stage time).
+ * Refusals carry a plain-English reason string. */
+struct UiSourceCheck {
+    bool accepted;
+    bool boot_class;
+    bool sparse;
+    unsigned long long bytes;
+    std::string info;
+    std::string error;
+    UiSourceCheck() : accepted(false), boot_class(false), sparse(false), bytes(0) {}
+};
+UiSourceCheck UiCheckSelectedSource(const std::string& path);
+
+/* Picker-time fit decision for a selected target key resolved against the
+ * partition layout TSV. Unknown / hard-excluded targets are refused with a
+ * reason; oversize or empty images are blocked; smaller images warn. */
+UiPickerFit UiCheckPickerTarget(const std::string& layout_path,
+                                const std::string& target_key,
+                                unsigned long long image_bytes);
+
+std::string UiFormatBytes(unsigned long long bytes);
+
+/* Confirmation slider label: exact partition (name + key) and a sha256
+ * preview of the staged source. */
+std::string UiSliderLabel(const std::string& target_key,
+                          const std::string& partition_name,
+                          const std::string& source_sha);
+
 class UiFlashController {
 public:
     explicit UiFlashController(LabdContext& ctx);
@@ -53,6 +84,8 @@ public:
     std::string last_error() const { return detail_; }
     std::string warning() const { return warning_; }
     std::string status() const { return status_; }
+    std::string target_key() const { return item_.img_target; }
+    std::string source_sha() const { return item_.sha256; }
 
 private:
     LabdContext& ctx_;

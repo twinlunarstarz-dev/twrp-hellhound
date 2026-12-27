@@ -1,0 +1,22 @@
+# gsl-bridge: userspace uinput re-emitter of /dev/input/event4 (kernel mtk-tpd panel)
+# as a legacy ABS_X/ABS_Y single-touch device. Added during the 2026-12-17/18 bridge
+# experiments (twrp-padpro-v2/v4/v5-*.img era). The 2026-12-25 getevent capture
+# (recovery-probe-20261225/e4.log + e6.log) proves THIS unit's panel is fully driven
+# by kernel mtk-tpd on event4 (clean BTN_TOUCH pairing, full X range), while the
+# bridge's re-injected stream (event6) has a broken state machine (BTN_TOUCH UP with
+# no preceding DOWN) whose spurious releases cancel TWRP drags mid-gesture. minui
+# ev_init() binds every /dev/input/eventN, so both streams reached the UI and
+# conflicted. Phantom source therefore DISABLED: service kept (already 'disabled')
+# and prebuilt binary left in tree, but never started. Re-enable only if a future
+# unit shows a dead kernel touch path that the panel needs bridging for.
+service gsl-bridge /sbin/gsl-bridge
+    class core
+    user root
+    seclabel u:r:su:s0
+    disabled
+    oneshot
+
+# 'on fs' trigger with 'start gsl-bridge' REMOVED 2026-12-25 (rationale above):
+# it made the phantom event6 stream reach TWRP alongside the clean kernel event4
+# stream, causing slider stall-and-release symptoms. Whole block commented out so
+# no empty trigger section is left for the init parser.

@@ -85,7 +85,7 @@ int main(int argc, char** argv) {
         fprintf(stderr, "labd: another instance holds the pidfile lock\n");
         return 1;
     }
-    ftruncate(pidfd, 0);
+    if (ftruncate(pidfd, 0) != 0) { /* non-fatal: pid write only needs current offset */ }
     char pidbuf[32];
     int n = snprintf(pidbuf, sizeof(pidbuf), "%d\n", (int)getpid());
     if (write(pidfd, pidbuf, (size_t)n) != n) {

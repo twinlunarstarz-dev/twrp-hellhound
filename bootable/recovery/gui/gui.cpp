@@ -470,12 +470,44 @@ static void ors_command_read()
 			LOGINFO("Command cannot be performed, operation in progress.\n");
 			fclose(orsout);
 		} else {
+			int touch_x = 0;
+			int touch_y = 0;
+			int touch_x2 = 0;
+			int touch_y2 = 0;
 			if (strlen(command) == 11 && strncmp(command, "dumpstrings", 11) == 0) {
 				gui_set_FILE(orsout);
 				PageManager::GetResources()->DumpStrings();
 				ors_command_done();
 			} else if (strlen(command) == 11 && strncmp(command, "reloadtheme", 11) == 0) {
 				PageManager::RequestReload();
+				ors_command_done();
+			} else if (sscanf(command, "tap=%d,%d", &touch_x, &touch_y) == 2) {
+				PageManager::NotifyTouch(TOUCH_START, touch_x, touch_y);
+				usleep(50000);
+				PageManager::NotifyTouch(TOUCH_RELEASE, touch_x, touch_y);
+				fputs("OK\n", orsout);
+				ors_command_done();
+			} else if (sscanf(command, "swipe=%d,%d,%d,%d", &touch_x, &touch_y, &touch_x2, &touch_y2) == 4) {
+				PageManager::NotifyTouch(TOUCH_START, touch_x, touch_y);
+				for (int step = 1; step <= 12; ++step) {
+					int x = touch_x + (touch_x2 - touch_x) * step / 12;
+					int y = touch_y + (touch_y2 - touch_y) * step / 12;
+					PageManager::NotifyTouch(TOUCH_DRAG, x, y);
+					usleep(20000);
+				}
+				PageManager::NotifyTouch(TOUCH_RELEASE, touch_x2, touch_y2);
+				fputs("OK\n", orsout);
+				ors_command_done();
+			} else if (sscanf(command, "press=%d,%d", &touch_x, &touch_y) == 2) {
+				PageManager::NotifyTouch(TOUCH_START, touch_x, touch_y);
+				fputs("OK\n", orsout);
+				ors_command_done();
+			} else if (sscanf(command, "release=%d,%d", &touch_x, &touch_y) == 2) {
+				PageManager::NotifyTouch(TOUCH_RELEASE, touch_x, touch_y);
+				fputs("OK\n", orsout);
+				ors_command_done();
+			} else if (strcmp(command, "guistatus") == 0) {
+				fprintf(orsout, "page=%s\n", PageManager::GetCurrentPage().c_str());
 				ors_command_done();
 			} else if (strlen(command) > 11 && strncmp(command, "changepage=", 11) == 0) {
 				char* pg = &command[11];

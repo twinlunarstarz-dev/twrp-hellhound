@@ -35,31 +35,31 @@
 		<style name="main_button">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_l" color="%text_button_color%"/>
-			<image resource="main_button"/>
+			<image resource="main_button" highlightresource="main_button_pressed"/>
 		</style>
 
 		<style name="main_button_half_height">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button_half_height"/>
+			<image resource="main_button_half_height" highlightresource="main_button_half_height_pressed"/>
 		</style>
 
 		<style name="main_button_half_height_full_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="main_button_half_height_full_width"/>
+			<image resource="main_button_half_height_full_width" highlightresource="main_button_half_height_full_width_pressed"/>
 		</style>
 
 		<style name="button_third_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="tab_3"/>
+			<image resource="tab_3" highlightresource="tab_3_pressed"/>
 		</style>
 
 		<style name="button_quarter_width">
 			<highlight color="%highlight_color%"/>
 			<font resource="font_m" color="%text_button_color%"/>
-			<image resource="tab_4"/>
+			<image resource="tab_4" highlightresource="tab_4_pressed"/>
 		</style>
 
 		<style name="fab">
@@ -88,8 +88,8 @@
 
 		<style name="fileselector">
 			<highlight color="%fileselector_highlight_color%"/>
-			<header background="%background_color%" textcolor="%accent_color%" separatorcolor="%accent_color%" separatorheight="%fileselector_separatorheight%"/>
-			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%accent_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
+			<header background="%background_color%" textcolor="%text_color%" separatorcolor="%highlight_color%" separatorheight="%fileselector_separatorheight%"/>
+			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%fileselector_highlight_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
 			<separator color="%fileselector_linecolor%" height="%fileselector_separatorheight%"/>
 			<sort name="tw_gui_sort_order"/>
 			<icon folder="folder" file="file"/>
@@ -138,7 +138,7 @@
 
 		<style name="advanced_listbox">
 			<highlight color="%fileselector_highlight_color%"/>
-			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%accent_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
+			<fastscroll linecolor="%fileselector_linecolor%" rectcolor="%fileselector_highlight_color%" w="%fastscroll_w%" linew="%fastscroll_linew%" rectw="%fastscroll_rectw%" recth="%fastscroll_recth%"/>
 			<separator color="%fileselector_linecolor%" height="%fileselector_separatorheight%"/>
 			<dimensions lineh="%slidervalue_lineh%" linepadding="%slidervalue_padding%" sliderw="%slidervalue_sliderw%" sliderh="%slidervalue_sliderh%"/>
 			<icon selected="handle" unselected="handle"/>
@@ -186,19 +186,19 @@
 		<page name="main2">
 			<template name="page"/>
 
-			<text style="text_l">
+			<text style="text_l" color="#FFFFFF">
 				<placement x="%col1_x_header%" y="%row3_header_y%"/>
-				<text>{@twrp_header=Team Win Recovery Project}</text>
+				<text>{@twrp_header=TWRP Hellhound}</text>
 			</text>
 
-			<text style="text_m">
+			<text style="text_m" color="#FFFFFF">
 				<condition var1="tw_no_cpu_temp" var2="0"/>
 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
 				<text>%tw_version%</text>
 			</text>
 
 			<button style="main_button">
-				<placement x="%indent%" y="%row2a_y%"/>
+				<placement x="%indent%" y="%row8_y%"/>
 				<text>{@install_btn=Install}</text>
 				<actions>
 					<action function="queueclear"/>
@@ -208,19 +208,19 @@
 			</button>
 
 			<button style="main_button">
-				<placement x="%center_x%" y="%row2a_y%"/>
+				<placement x="%center_x%" y="%row8_y%"/>
 				<text>{@wipe_btn=Wipe}</text>
 				<action function="page">wipe</action>
 			</button>
 
 			<button style="main_button">
-				<placement x="%indent%" y="%row8_y%"/>
+				<placement x="%indent%" y="%row2a_y%"/>
 				<text>{@backup_btn=Backup}</text>
 				<action function="page">backup</action>
 			</button>
 
 			<button style="main_button">
-				<placement x="%center_x%" y="%row8_y%"/>
+				<placement x="%center_x%" y="%row2a_y%"/>
 				<text>{@restore_btn=Restore}</text>
 				<action function="page">restore</action>
 			</button>
@@ -284,11 +284,27 @@
 			</fileselector>
 
 			<fileselector>
-				<condition var1="tw_selectimage" var2="1"/>
+				<conditions>
+					<condition var1="tw_selectimage" var2="1"/>
+					<condition var1="tw_lab_mode" var2="0"/>
+				</conditions>
 				<placement x="%indent%" y="%row3_y%" w="%content_width%" h="%fileselector_install_height%"/>
 				<text>%tw_zip_location%</text>
 				<filter extn=".img" folders="1" files="1"/>
 				<path name="tw_zip_location" default="/sdcard"/>
+				<data name="tw_filename"/>
+				<selection name="tw_file"/>
+			</fileselector>
+
+			<fileselector>
+				<conditions>
+					<condition var1="tw_selectimage" var2="1"/>
+					<condition var1="tw_lab_mode" var2="1"/>
+				</conditions>
+				<placement x="%indent%" y="%row3_y%" w="%content_width%" h="%fileselector_install_height%"/>
+				<text>%tw_lab_stage_path%</text>
+				<filter folders="1" files="1"/>
+				<path name="tw_lab_stage_path" default="/cache/labmode/stage"/>
 				<data name="tw_filename"/>
 				<selection name="tw_file"/>
 			</fileselector>
@@ -354,6 +370,8 @@
 				<actions>
 					<action function="set">tw_is_slot_part=0</action>
 					<action function="set">tw_lab_img_mode=swap</action>
+					<action function="labselvalidate"/>
+					<action function="labloadmap"/>
 					<action function="page">lab_flash_confirm</action>
 				</actions>
 			</action>
@@ -662,51 +680,86 @@
 			</text>
 			<text style="text_m">
 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
-				<text>{@lab_select_target=Select target and confirm hashes and tokens}</text>
+				<text>{@lab_select_target=Pick target, fill ceremony fields, then Review}</text>
+			</text>
+
+			<text style="text_s">
+				<placement x="%indent%" y="%row1_y%"/>
+				<text>{@lab_selected_file=Selected image: %tw_lab_sel_info%}</text>
+			</text>
+			<text style="text_m_fail">
+				<condition var1="tw_lab_sel_ok" var2="0"/>
+				<placement x="%indent%" y="%row1a_y%"/>
+				<text>{@lab_sel_blocked=Image rejected: %tw_lab_sel_error%}</text>
+			</text>
+			<text style="text_s">
+				<condition var1="tw_lab_map_error" op="!=" var2=""/>
+				<placement x="%indent%" y="%row2_y%"/>
+				<text>%tw_lab_map_error%</text>
 			</text>
 
 			<partitionlist>
-				<placement x="%indent%" y="%row6_y%" w="%content_width%" h="%partitionlist_flashimage_height%"/>
+				<condition var1="tw_lab_sel_ok" var2="1"/>
+				<placement x="%indent%" y="%row2a_y%" w="%content_width%" h="480"/>
 				<icon selected="radio_true" unselected="radio_false"/>
 				<text>{@flash_image_select=Select Partition to Flash Image:}</text>
 				<data name="tw_flash_partition"/>
-				<listtype name="flashimg"/>
+				<listtype name="lab"/>
 			</partitionlist>
 
 			<text style="text_m_accent">
+				<condition var1="tw_lab_ui_warning" op="!=" var2=""/>
 				<placement x="%indent%" y="%row10a_y%"/>
-				<text>{@lab_source_sha=Source SHA-256 (blank = hash file)}</text>
+				<text>%tw_lab_ui_warning%</text>
+			</text>
+
+			<text style="text_s">
+				<placement x="%indent%" y="%row11_y%"/>
+				<text>{@lab_source_sha=Source SHA-256 (blank = hash the selected file)}</text>
 			</text>
 			<input>
 				<placement x="%indent%" y="%row11a_y%" w="%content_width%" h="%input_height%"/>
 				<text>%tw_lab_source_sha%</text>
 				<data name="tw_lab_source_sha"/>
+				<restrict minlen="0" maxlen="64" allow="0123456789abcdef"/>
 			</input>
 
-			<text style="text_m_accent">
+			<text style="text_s">
 				<placement x="%indent%" y="%row12a_y%"/>
-				<text>{@lab_current_sha=Current target SHA-256 (required for S/P)}</text>
+				<text>{@lab_current_sha=Current target SHA-256 (required for Tier S/P)}</text>
 			</text>
 			<input>
-				<placement x="%indent%" y="%row13a_y%" w="%content_width%" h="%input_height%"/>
+				<placement x="%indent%" y="%row13_y%" w="%content_width%" h="%input_height%"/>
 				<text>%tw_lab_current_sha%</text>
 				<data name="tw_lab_current_sha"/>
+				<restrict minlen="0" maxlen="64" allow="0123456789abcdef"/>
 			</input>
 
-			<text style="text_m_accent">
-				<placement x="%indent%" y="%row14a_y%"/>
-				<text>{@lab_retype=Retype target key}</text>
+			<text style="text_s">
+				<placement x="%indent%" y="%row14_y%"/>
+				<text>{@lab_pair_sha=Paired boot slot SHA-256 (boot0/boot1 pair only)}</text>
 			</text>
 			<input>
-				<placement x="%indent%" y="%row15a_y%" w="%content_width%" h="%input_height%"/>
-				<text>%tw_lab_retype%</text>
-				<data name="tw_lab_retype"/>
-				<restrict minlen="1" maxlen="32" allow="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-"/>
+				<placement x="%indent%" y="%row14a_y%" w="%content_width%" h="%input_height%"/>
+				<text>%tw_lab_pair_current_sha%</text>
+				<data name="tw_lab_pair_current_sha"/>
+				<restrict minlen="0" maxlen="64" allow="0123456789abcdef"/>
 			</input>
 
-			<text style="text_m_accent">
-				<placement x="%indent%" y="%row16a_y%"/>
-				<text>{@lab_tokens=LAB mode tokens}</text>
+			<text style="text_s">
+				<placement x="%indent%" y="%row15a_y%"/>
+				<text>{@lab_retype=Retype target key (Tier S/P; blank = partition name)}</text>
+			</text>
+			<input>
+				<placement x="%indent%" y="%row16_y%" w="%content_width%" h="%input_height%"/>
+				<text>%tw_lab_retype%</text>
+				<data name="tw_lab_retype"/>
+				<restrict minlen="0" maxlen="32" allow="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-"/>
+			</input>
+
+			<text style="text_s">
+				<placement x="%indent%" y="%row17_y%"/>
+				<text>{@lab_tokens=LAB tokens, comma separated (e.g. CONFIRM-FLASH-LCM_INFO)}</text>
 			</text>
 			<input>
 				<placement x="%indent%" y="%row17a_y%" w="%content_width%" h="%input_height%"/>
@@ -717,10 +770,29 @@
 
 			<button style="checkbox">
 				<conditions>
-					<condition var1="tw_lab_allow_destructive" op="=" var2="0"/>
+					<condition var1="tw_flash_both_slots" op="=" var2="0"/>
 				</conditions>
 				<placement x="%indent%" y="%row18a_y%" textplacement="6"/>
-				<text>{@lab_destructive=Confirm destructive write}</text>
+				<text>{@lab_both_slots=Flash the paired hardware boot slot too (boot0 + boot1)}</text>
+				<image resource="checkbox_false"/>
+				<action function="set">tw_flash_both_slots=1</action>
+			</button>
+			<button style="checkbox">
+				<conditions>
+					<condition var1="tw_flash_both_slots" op="=" var2="1"/>
+				</conditions>
+				<placement x="%indent%" y="%row18a_y%" textplacement="6"/>
+				<text>{@lab_both_slots=Flash the paired hardware boot slot too (boot0 + boot1)}</text>
+				<image resource="checkbox_true"/>
+				<action function="set">tw_flash_both_slots=0</action>
+			</button>
+
+			<button style="checkbox">
+				<conditions>
+					<condition var1="tw_lab_allow_destructive" op="=" var2="0"/>
+				</conditions>
+				<placement x="%indent%" y="%row20_y%" textplacement="6"/>
+				<text>{@lab_destructive=I understand this overwrites the partition}</text>
 				<image resource="checkbox_false"/>
 				<action function="set">tw_lab_allow_destructive=1</action>
 			</button>
@@ -728,36 +800,39 @@
 				<conditions>
 					<condition var1="tw_lab_allow_destructive" op="=" var2="1"/>
 				</conditions>
-				<placement x="%indent%" y="%row18a_y%" textplacement="6"/>
-				<text>{@lab_destructive=Confirm destructive write}</text>
+				<placement x="%indent%" y="%row20_y%" textplacement="6"/>
+				<text>{@lab_destructive=I understand this overwrites the partition}</text>
 				<image resource="checkbox_true"/>
 				<action function="set">tw_lab_allow_destructive=0</action>
 			</button>
 
-			<button style="main_button">
-				<placement x="%indent%" y="%row19a_y%"/>
-				<text>{@lab_advanced_button=Advanced pair/token controls}</text>
+			<text style="text_m_fail">
+				<condition var1="tw_lab_preflight_error" op="!=" var2=""/>
+				<placement x="%indent%" y="%row21a_y%"/>
+				<text>%tw_lab_preflight_error%</text>
+			</text>
+
+			<button style="main_button_half_height">
+				<condition var1="tw_lab_pick_ok" var2="1"/>
+				<placement x="%indent%" y="%row22_y%"/>
+				<text>{@lab_review_button=Review and continue}</text>
 				<actions>
-					<action function="page">lab_flash_advanced</action>
+					<action function="labpreflight"/>
 				</actions>
 			</button>
 
-			<slider>
-				<placement x="%indent%" y="%row21a_y%" w="%content_width%"/>
-				<text>{@swipe_flash=Swipe to confirm Flash}</text>
+			<action>
+				<action function="labfitcheck"/>
+			</action>
+
+			<action>
+				<conditions>
+					<condition var1="tw_flash_partition" op="modified"/>
+				</conditions>
 				<actions>
-					<action function="set">tw_lab_ui_flash=1</action>
-					<action function="set">tw_lab_img_mode=swap</action>
-					<action function="set">tw_back=lab_flash_confirm</action>
-					<action function="set">tw_action=flashimage</action>
-					<action function="set">tw_has_action2=0</action>
-					<action function="set">tw_action_text1={@flashing_image=Flashing Image...}</action>
-					<action function="set">tw_action_text2=</action>
-					<action function="set">tw_complete_text1={@image_flashed=Image Flashed}</action>
-					<action function="page">action_page</action>
+					<action function="labfitcheck"/>
 				</actions>
-				<action function="flashimage"/>
-			</slider>
+			</action>
 
 			<action>
 				<touch key="back"/>
@@ -767,57 +842,67 @@
 
 		<page name="lab_flash_advanced">
 			<template name="page"/>
+
 			<text style="text_l">
-				<placement x="%col1_x_header%" y="%row2a_y%"/>
-				<text>{@lab_advanced_hdr=Lab Mode Advanced Controls}</text>
+				<placement x="%col1_x_header%" y="%row3_header_y%"/>
+				<text>{@lab_confirm_hdr=Lab Mode Confirm Flash}</text>
+			</text>
+			<text style="text_m">
+				<placement x="%col1_x_header%" y="%row4_header_y%"/>
+				<text>{@lab_confirm_sub=Check what will be written, then swipe}</text>
+			</text>
+
+			<text style="text_s">
+				<placement x="%indent%" y="%row1_y%"/>
+				<text>{@lab_target_line=Target: %tw_lab_ui_target_label%}</text>
+			</text>
+			<text style="text_s">
+				<placement x="%indent%" y="%row1a_y%"/>
+				<text>{@lab_sha_line=Source SHA-256: %tw_lab_ui_target_sha%}</text>
+			</text>
+			<text style="text_s">
+				<placement x="%indent%" y="%row2_y%"/>
+				<text>{@lab_mode_line=Mode: %tw_lab_img_mode%}</text>
 			</text>
 			<text style="text_m_accent">
-				<placement x="%indent%" y="%row3a_y%"/>
-				<text>{@lab_pair_target=Second slot target key (blank for single-slot)}</text>
+				<condition var1="tw_lab_ui_warning" op="!=" var2=""/>
+				<placement x="%indent%" y="%row2a_y%"/>
+				<text>%tw_lab_ui_warning%</text>
 			</text>
-			<input>
-				<placement x="%indent%" y="%row4a_y%" w="%content_width%" h="%input_height%"/>
-				<text>%tw_lab_pair_target_key%</text>
-				<data name="tw_lab_pair_target_key"/>
-				<restrict minlen="0" maxlen="32" allow="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-"/>
-			</input>
+			<text style="text_m_fail">
+				<condition var1="tw_lab_preflight_error" op="!=" var2=""/>
+				<placement x="%indent%" y="%row3_y%"/>
+				<text>%tw_lab_preflight_error%</text>
+			</text>
+
 			<text style="text_m_accent">
-				<placement x="%indent%" y="%row5a_y%"/>
-				<text>{@lab_pair_current=Second slot current SHA-256}</text>
+				<placement x="%indent%" y="%row13_y%"/>
+				<text>{@lab_verify_note=Each 1 MiB chunk is written and read back before the next; a full readback hash gates the commit}</text>
 			</text>
-			<input>
-				<placement x="%indent%" y="%row6a_y%" w="%content_width%" h="%input_height%"/>
-				<text>%tw_lab_pair_current_sha%</text>
-				<data name="tw_lab_pair_current_sha"/>
-				<restrict minlen="0" maxlen="64" allow="0123456789abcdef"/>
-			</input>
-			<text style="text_m_accent">
-				<placement x="%indent%" y="%row7a_y%"/>
-				<text>{@lab_confirm1=Confirmation token 1}</text>
-			</text>
-			<input>
-				<placement x="%indent%" y="%row8a_y%" w="%content_width%" h="%input_height%"/>
-				<text>%tw_lab_confirm1%</text>
-				<data name="tw_lab_confirm1"/>
-				<restrict minlen="0" maxlen="64" allow="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-"/>
-			</input>
-			<text style="text_m_accent">
-				<placement x="%indent%" y="%row9a_y%"/>
-				<text>{@lab_confirm2=Confirmation token 2}</text>
-			</text>
-			<input>
-				<placement x="%indent%" y="%row10a_y%" w="%content_width%" h="%input_height%"/>
-				<text>%tw_lab_confirm2%</text>
-				<data name="tw_lab_confirm2"/>
-				<restrict minlen="0" maxlen="64" allow="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-"/>
-			</input>
-			<button style="main_button">
-				<placement x="%indent%" y="%row19a_y%"/>
-				<text>{@lab_advanced_back=Back to LAB confirmation}</text>
+
+			<button style="main_button_half_height">
+				<placement x="%indent%" y="%row15_y%"/>
+				<text>{@lab_back_to_confirm=Back to target selection}</text>
 				<actions>
 					<action function="page">lab_flash_confirm</action>
 				</actions>
 			</button>
+
+			<slider>
+				<text>%tw_lab_ui_slider_label%</text>
+				<actions>
+					<action function="set">tw_lab_ui_flash=1</action>
+					<action function="set">tw_lab_img_mode=swap</action>
+					<action function="set">tw_back=lab_flash_confirm</action>
+					<action function="set">tw_action=labflashstart</action>
+					<action function="set">tw_has_action2=0</action>
+					<action function="set">tw_action_text1={@flashing_image=Flashing Image...}</action>
+					<action function="set">tw_action_text2=</action>
+					<action function="set">tw_complete_text1={@lab_flash_done=LAB flash finished}</action>
+					<action function="page">action_page</action>
+				</actions>
+			</slider>
+
 			<action>
 				<touch key="back"/>
 				<action function="page">lab_flash_confirm</action>
@@ -1035,6 +1120,12 @@
 			<template name="console"/>
 
 			<template name="progress_bar"/>
+
+			<text style="text_m_accent">
+				<condition var1="tw_lab_ui_progress_text" op="!=" var2=""/>
+				<placement x="%indent%" y="%row18a_y%"/>
+				<text>%tw_lab_ui_progress_text%</text>
+			</text>
 
 			<button style="main_button_half_height">
 				<condition var1="tw_has_cancel" var2="1"/>
@@ -3561,7 +3652,7 @@
 				<placement x="%center_x%" y="%row21a_y%"/>
 				<font resource="font_m" color="%text_button_color%"/>
 				<text>{@set_tz_btn=Set Time Zone}</text>
-				<image resource="main_button_half_height"/>
+				<image resource="main_button_half_height" highlightresource="main_button_half_height_pressed"/>
 				<action function="setguitimezone"/>
 			</button>
 
@@ -4363,18 +4454,18 @@
 
 			<text style="text_l">
 				<placement x="%col1_x_header%" y="%row3_header_y%"/>
-				<text>{@fm_hdr=File Manager}</text>
+				<text>Files</text>
 			</text>
 
 			<text style="text_m">
 				<placement x="%col1_x_header%" y="%row4_header_y%"/>
-				<text>{@fm_sel_file=Select a File or Folder}</text>
+				<text>Browse storage</text>
 			</text>
 
 			<template name="sort_options"/>
 
 			<fileselector>
-				<placement x="%indent%" y="%row3_y%" w="%content_width%" h="%fileselector_filemanager_height%"/>
+				<placement x="%indent%" y="%row3_y%" w="%content_width%" h="%fileselector_install_height%"/>
 				<text>%tw_file_location1%</text>
 				<filter folders="1" files="1"/>
 				<path name="tw_file_location1" default="/"/>
@@ -4382,8 +4473,9 @@
 				<selection name="tw_selection1"/>
 			</fileselector>
 
-			<button style="fab">
-				<image resource="fab_selectfolder"/>
+						<button style="main_button_half_height_full_width">
+				<placement x="%indent%" y="%row21_y%"/>
+				<text>{@fm_sel_curr_folder=Select Current Folder}</text>
 				<actions>
 					<action function="set">tw_filename1=tw_file_location1</action>
 					<action function="set">tw_fm_isfolder=1</action>

@@ -365,6 +365,8 @@ protected:
 	int labpreflight(std::string arg);
 	int labflashstart(std::string arg);
 	int labloadmap(std::string arg);
+	int labselvalidate(std::string arg);
+	int labfitcheck(std::string arg);
 	int checkpartitionlifetimewrites(std::string arg);
 	int mountsystemtoggle(std::string arg);
 	int setlanguage(std::string arg);
@@ -901,6 +903,11 @@ public:
 	// NotifyTouch - Notify of a touch event
 	//  Return 0 on success, >0 to ignore remainder of touch, and <0 on error
 	virtual int NotifyTouch(TOUCH_STATE state, int x, int y);
+
+	// NotifyVarChange - Forward variable changes to the slider label so a
+	// dynamic label (for example the LAB target/sha confirmation text)
+	// refreshes instead of staying at its first painted value.
+	virtual int NotifyVarChange(const std::string& varName, const std::string& value);
 
 protected:
 	GUIAction* sAction;

@@ -164,8 +164,20 @@ int GUISlider::Update(void)
 	if (!isConditionTrue())
 		return 0;
 
+	if (sSliderLabel != NULL && sSliderLabel->Update() == 2)
+		sUpdate = 1;
+
 	if (sUpdate)
 		return 2;
+	return 0;
+}
+
+int GUISlider::NotifyVarChange(const std::string& varName, const std::string& value)
+{
+	GUIObject::NotifyVarChange(varName, value);
+
+	if (sSliderLabel != NULL)
+		sSliderLabel->NotifyVarChange(varName, value);
 	return 0;
 }
 

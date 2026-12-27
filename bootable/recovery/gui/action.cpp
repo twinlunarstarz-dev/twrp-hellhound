@@ -202,6 +202,8 @@ GUIAction::GUIAction(xml_node<>* node)
 		ADD_ACTION(labflashcancel);
 		ADD_ACTION(labpreflight);
 		ADD_ACTION(labloadmap);
+		ADD_ACTION(labselvalidate);
+		ADD_ACTION(labfitcheck);
 		ADD_ACTION(checkpartitionlifetimewrites);
 		ADD_ACTION(mountsystemtoggle);
 		ADD_ACTION(setlanguage);
@@ -1835,6 +1837,15 @@ static void LabUiStateCallback(const lab::LabState& state, void*) {
 	DataManager::SetValue("tw_lab_ui_progress", static_cast<int>(state.progress_pct));
 	DataManager::SetValue("tw_lab_ui_chunk", static_cast<int>(state.progress_chunk));
 	DataManager::SetValue("tw_lab_ui_chunks", static_cast<int>(state.progress_chunks));
+	std::ostringstream line;
+	if (state.progress_chunks > 0) {
+		line << "Chunk " << state.progress_chunk << "/" << state.progress_chunks
+			 << " written and readback verified (" << state.progress_pct << "%)";
+	} else if (state.active_swap.valid && !state.progress_target.empty()) {
+		line << "Backup and verify in progress for " << state.progress_target;
+	}
+	DataManager::SetValue("tw_lab_ui_progress_text", line.str());
+	DataManager::SetValue("ui_progress", static_cast<int>(state.progress_pct));
 }
 
 static void LabUiTeardown() {
@@ -1845,16 +1856,35 @@ static void LabUiTeardown() {
 	DataManager::SetValue("tw_has_cancel", 0);
 }
 
+static std::string LabUiSelectedPath() {
+	string full;
+	DataManager::GetValue("tw_filename", full);
+	if (!full.empty() && full[0] == '/')
+		return full;
+	string path, filename;
+	DataManager::GetValue("tw_zip_location", path);
+	DataManager::GetValue("tw_file", filename);
+	if (path.empty() || filename.empty())
+		return "";
+	if (filename[0] == '/')
+		return filename;
+	return path + "/" + filename;
+}
+
+static std::string LabUiSelectedTarget() {
+	std::string target = DataManager::GetStrValue("tw_flash_partition");
+	if (target.compare(0, 4, "lab:") == 0)
+		target.erase(0, 4);
+	return target;
+}
+
 static void LabUiPopulateRequest(lab::LabdContext& ctx, lab::UiFlashRequest& request,
                                  const std::string& lab_target_raw) {
 	std::string lab_target = lab_target_raw;
 	if (lab_target.compare(0, 4, "lab:") == 0) lab_target.erase(0, 4);
-	string path, filename;
-	DataManager::GetValue("tw_zip_location", path);
-	DataManager::GetValue("tw_file", filename);
 	request = lab::UiFlashRequest();
 	request.target_key = lab_target;
-	request.source_path = path + "/" + filename;
+	request.source_path = LabUiSelectedPath();
 	request.source_sha = DataManager::GetStrValue("tw_lab_source_sha");
 	request.current_sha256 = DataManager::GetStrValue("tw_lab_current_sha");
 	request.pair_current_sha256 = DataManager::GetStrValue("tw_lab_pair_current_sha");
@@ -1887,6 +1917,10 @@ static bool LabUiPreflight(const std::string& lab_target_raw) {
 	DataManager::SetValue("tw_lab_preflight_ok", 0);
 	DataManager::SetValue("tw_lab_preflight_error", "");
 	DataManager::SetValue("tw_lab_ui_warning", "");
+	DataManager::SetValue("tw_lab_ui_progress_text", "");
+	DataManager::SetValue("tw_lab_ui_progress", 0);
+	DataManager::SetValue("tw_lab_ui_slider_label", "");
+	DataManager::SetValue("ui_progress", 0);
 	if (!DataManager::GetIntValue(TW_LAB_SETTING_KEY)) {
 		DataManager::SetValue("tw_lab_preflight_error", "lab mode is disabled");
 		DataManager::SetValue("tw_lab_ui_status", "error");
@@ -1912,6 +1946,16 @@ static bool LabUiPreflight(const std::string& lab_target_raw) {
 	}
 	DataManager::SetValue("tw_lab_preflight_ok", 1);
 	DataManager::SetValue("tw_lab_ui_status", "prepared");
+	const std::string prepared_key = g_lab_ui_controller->target_key();
+	const lab::PartitionInfo* prepared_info = lab::FindPartition(prepared_key);
+	const std::string prepared_name = prepared_info != NULL ? prepared_info->name : "";
+	std::string target_label = prepared_name.empty() ? prepared_key : prepared_name + " (" + prepared_key + ")";
+	if (prepared_info != NULL)
+		target_label += ", partition " + lab::UiFormatBytes((unsigned long long)prepared_info->length);
+	DataManager::SetValue("tw_lab_ui_target_label", target_label);
+	DataManager::SetValue("tw_lab_ui_target_sha", g_lab_ui_controller->source_sha());
+	DataManager::SetValue("tw_lab_ui_slider_label",
+		lab::UiSliderLabel(prepared_key, prepared_name, g_lab_ui_controller->source_sha()));
 	DataManager::SetValue("tw_has_cancel", 1);
 	DataManager::SetValue("tw_cancel_action", "labflashcancel");
 	DataManager::SetValue("tw_cancel_param", "");
@@ -1941,6 +1985,7 @@ static int LabUiRunPrepared() {
 	}
 	LabUiTeardown();
 	DataManager::SetValue("tw_lab_ui_flash", 0);
+	DataManager::SetValue("tw_lab_preflight_ok", 0);
 	DataManager::SetValue("tw_lab_tokens", "");
 	DataManager::SetValue("tw_lab_confirm1", "");
 	DataManager::SetValue("tw_lab_confirm2", "");
@@ -1961,8 +2006,75 @@ int GUIAction::labloadmap(std::string arg __unused)
 	return 0;
 }
 
+int GUIAction::labselvalidate(std::string arg __unused)
+{
+	LabUiTeardown();
+	lab::UiSourceCheck check = lab::UiCheckSelectedSource(LabUiSelectedPath());
+	DataManager::SetValue("tw_lab_sel_ok", check.accepted ? 1 : 0);
+	DataManager::SetValue("tw_lab_sel_error", check.accepted ? "" : check.error);
+	DataManager::SetValue("tw_lab_sel_info", check.accepted ? check.info : "");
+	DataManager::SetValue("tw_lab_pick_ok", 0);
+	DataManager::SetValue("tw_lab_ui_warning", "");
+	DataManager::SetValue("tw_lab_preflight_error", "");
+	DataManager::SetValue("tw_lab_preflight_ok", 0);
+	DataManager::SetValue("tw_lab_ui_flash", 0);
+	DataManager::SetValue("tw_lab_ui_progress_text", "");
+	DataManager::SetValue("tw_lab_ui_slider_label", "");
+	DataManager::SetValue("tw_lab_ui_target_label", "");
+	DataManager::SetValue("tw_lab_ui_target_sha", "");
+	return 0;
+}
+
+int GUIAction::labfitcheck(std::string arg __unused)
+{
+	const std::string image_path = LabUiSelectedPath();
+	const std::string target_key = LabUiSelectedTarget();
+	DataManager::SetValue("tw_lab_preflight_ok", 0);
+	if (image_path.empty()) {
+		DataManager::SetValue("tw_lab_pick_ok", 0);
+		DataManager::SetValue("tw_lab_ui_warning", "");
+		DataManager::SetValue("tw_lab_preflight_error", target_key.empty() ? "" : "no image file selected");
+		return 0;
+	}
+	struct stat st;
+	if (stat(image_path.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) {
+		DataManager::SetValue("tw_lab_pick_ok", 0);
+		DataManager::SetValue("tw_lab_ui_warning", "");
+		DataManager::SetValue("tw_lab_preflight_error", "selected image is unreadable: " + image_path);
+		return 0;
+	}
+	if (target_key.empty()) {
+		DataManager::SetValue("tw_lab_pick_ok", 0);
+		DataManager::SetValue("tw_lab_ui_warning", "");
+		DataManager::SetValue("tw_lab_preflight_error", "");
+		return 0;
+	}
+	lab::UiPickerFit fit = lab::UiCheckPickerTarget(TW_LAB_LAYOUT_PATH, target_key,
+		(unsigned long long)st.st_size);
+	DataManager::SetValue("tw_lab_pick_ok", fit.allowed ? 1 : 0);
+	DataManager::SetValue("tw_lab_ui_warning", fit.warning);
+	DataManager::SetValue("tw_lab_preflight_error", fit.error);
+	return 0;
+}
+
 int GUIAction::labpreflight(std::string arg __unused)
 {
+	if (!DataManager::GetIntValue("tw_lab_sel_ok")) {
+		std::string reason = DataManager::GetStrValue("tw_lab_sel_error");
+		if (reason.empty())
+			reason = "selected image was not validated";
+		DataManager::SetValue("tw_lab_preflight_error", "refused: " + reason);
+		DataManager::SetValue("tw_lab_ui_status", "error");
+		return 0;
+	}
+	if (!DataManager::GetIntValue("tw_lab_pick_ok")) {
+		std::string reason = DataManager::GetStrValue("tw_lab_preflight_error");
+		if (reason.empty())
+			reason = "no fitting target partition selected";
+		DataManager::SetValue("tw_lab_preflight_error", reason);
+		DataManager::SetValue("tw_lab_ui_status", "error");
+		return 0;
+	}
 	if (LabUiPreflight(DataManager::GetStrValue("tw_flash_partition")))
 		return page(std::string("lab_flash_advanced"));
 	return 0;
